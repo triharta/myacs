@@ -1,0 +1,22 @@
+{
+  "name": "acs-gmdp",
+  "version": "1.0.0",
+  "description": "Custom TR-069 (CWMP) Auto Configuration Server untuk ISP skala kecil-menengah",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "sim": "node src/simulator.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "digest-fetch": "^3.1.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1"
+  }
+}
