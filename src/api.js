@@ -110,6 +110,14 @@ function createApiApp({ db, config, logger }) {
     });
   });
 
+  app.delete('/api/devices/:sn', (req, res) => {
+    const device = db.getDeviceBySerial(req.params.sn);
+    if (!device) return deviceNotFound(res, req.params.sn);
+    db.deleteDevice(req.params.sn);
+    logger.info(`Deleted device ${req.params.sn} from ACS database`);
+    res.json({ deleted: true, serial_number: req.params.sn });
+  });
+
   app.get('/api/devices/:sn/parameters', (req, res) => {
     const device = db.getDeviceBySerial(req.params.sn);
     if (!device) return deviceNotFound(res, req.params.sn);

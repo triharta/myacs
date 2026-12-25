@@ -169,7 +169,10 @@ function createDatabase(dbPath) {
         (SELECT COUNT(*) FROM tasks t
           WHERE t.serial_number = d.serial_number AND t.status IN ('PENDING', 'SENT')) AS active_tasks,
         (SELECT t.status FROM tasks t
-          WHERE t.serial_number = d.serial_number ORDER BY t.id DESC LIMIT 1) AS last_task_status
+          WHERE t.serial_number = d.serial_number ORDER BY t.id DESC LIMIT 1) AS last_task_status,
+        (SELECT CAST(dp.value AS INTEGER) FROM device_parameters dp
+          WHERE dp.serial_number = d.serial_number
+            AND dp.name = 'InternetGatewayDevice.DeviceInfo.UpTime') AS uptime_seconds
       FROM devices d
       ORDER BY d.last_inform DESC, d.id DESC
     `),
@@ -328,6 +331,18 @@ function createDatabase(dbPath) {
     return Boolean(stmt.hasTaskAction.get(serialNumber, action));
   }
 
+  function deleteDevice(serialNumber) {
+    const existing = getDeviceBySerial(serialNumber);
+    if (!existing) return false;
+    const run = db.transaction(() => {
+      db.prepare('DELETE FROM tasks WHERE serial_number = ?').run(serialNumber);
+      db.prepare('DELETE FROM device_parameters WHERE serial_number = ?').run(serialNumber);
+      db.prepare('DELETE FROM devices WHERE serial_number = ?').run(serialNumber);
+    });
+    run();
+    return true;
+  }
+
   return {
     db,
     getDeviceBySerial,
@@ -347,6 +362,7 @@ function createDatabase(dbPath) {
     countParameters,
     getParameter,
     hasTaskAction,
+    deleteDevice,
     close: () => db.close(),
   };
 }
